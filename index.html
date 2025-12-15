@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tic Tac Toe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Tic Tac Toe</h1>
+        <div id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+        <p id="status">X's Turn</p>
+        <button id="resetBtn">Reset Game</button>
+    </div>
+    <!-- Sound Effects -->
+    <audio id="clickSound" src="computer-mouse-click-02-383961.mp3"></audio>
+    <audio id="winSound" src="marimba-win-f-2-209688 (1).mp3"></audio>
+    <audio id="bgmusic" src="roblox-minecraft-fortnite-video-game-music-358426.mp3"></audio>
+    <audio id ="drawmusic" src="game-over-arcade-6435.mp3"></audio>
+
+    <script src="script.js">
+        const cells = document.querySelectorAll('.cell');
+        const clickSound = document.getElementById('clickSound');
+        const winSound = document.getElementById('winSound');
+        const bgmusic = document.getElementById('bgmusic');
+        const drawmusic =document.getElementById('drawmusic');
+
+        bgmusic.volume =0.2;
+
+        let musicStarted = false;
+        let currentPlayer = 'X';
+        let board = ["", "", "", "", "", "", "", "", ""];
+        const winPatterns = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        cells.forEach(cell => {
+            cell.addEventListener('click', () => {
+                const index = cell.getAttribute('data-index');
+
+                if (!musicStarted) {
+                 bgmusic.play();
+                 musicStarted = true;
+                }
+
+                if (board[index] === "") {
+                    board[index] = currentPlayer;
+                    cell.textContent = currentPlayer;
+                    clickSound.play();
+                    if (checkWin()) {
+                        winSound.play();
+                        setTimeout(() => alert(`${currentPlayer} wins!`), 100);
+                        resetBoard();
+                        return;
+                    }
+                    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                }
+            });
+        });
+
+        function checkWin() {
+            return winPatterns.some(pattern => {
+                return pattern.every(i => board[i] === currentPlayer);
+            });
+        }
+
+        function resetBoard() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            cells.forEach(cell => cell.textContent = "");
+            currentPlayer = 'X';
+        }
+
+        document.getElementById('resetBtn').addEventListener('click', resetBoard);
+    </script>
+</body>
+</html>
